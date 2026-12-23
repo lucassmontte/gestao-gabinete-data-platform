@@ -1,0 +1,3 @@
+id_registro_a,id_registro_b,cd_decisao,ds_motivo,dt_decisao
+R0000000000a1,R0000000000b1,unificar,mesma pessoa (exemplo) - nome abreviado/digitação; regras B,2026-11-21
+R0000000000a2,R0000000000b2,manter_separado,pessoas diferentes (exemplo) - mesmo telefone da família,2026-11-21

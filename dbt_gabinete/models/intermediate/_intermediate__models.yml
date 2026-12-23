@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: int_contatos__padronizados
+    description: 1 linha por registro legado, limpo e validado campo a campo, com flags de qualidade (fl_*).
+    columns:
+      - name: id_registro
+        data_tests: [unique, not_null]
+      - name: nr_cpf
+        description: CPF só com dígitos (válido ou não; ver fl_cpf_valido)
+      - name: dt_nascimento
+        description: Nascimento validado (anos < 1900 viram nulo)
+
+  - name: int_contatos__telefones
+    description: 1 linha por telefone de cada registro, normalizado para E.164.
+    columns:
+      - name: tp_telefone
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['celular', 'fixo', 'celular_8_digitos', 'invalido']
+
+  - name: int_contatos__pares_duplicados
+    description: >
+      Pares de registros candidatos a serem a mesma pessoa, com regra (A/B/C), métricas de
+      similaridade, conflito e a decisão fl_unificar. É a tabela para AUDITAR a deduplicação.
+    data_tests:
+      - dbt_utils_like_unique_combination:
+          arguments:
+            columns: ['id_registro_a', 'id_registro_b']
+
+  - name: int_contatos__grupos
+    description: id_contato de cada registro (componentes conexos dos pares unificados).
+    columns:
+      - name: id_registro
+        data_tests: [unique, not_null]
+      - name: id_contato
+        data_tests: [not_null]
+
+  - name: int_atendimentos__segmentos
+    description: >
+      1 linha por (registro, atendimento). O texto de observações é dividido pelas datas; o que vem
+      antes de cada data pertence àquela data. Trechos do mesmo registro com a mesma data viram um atendimento.
+    columns:
+      - name: id_atendimento
+        data_tests: [unique, not_null]
+      - name: cd_precisao_data
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['dia', 'mes', 'dia_ano_inferido', 'sem_data']
+    data_tests:
+      - dbt_utils_like_unique_combination:
+          arguments:
+            columns: ['id_registro', 'nr_atendimento']
+
+  - name: int_atendimentos__agrupados
+    description: >
+      1 linha por trecho com data, com o atendimento agrupado a que pertence (datas até 30 dias da primeira
+      data do grupo = mesmo atendimento). id_atendimento_grupo = id do trecho mais antigo do grupo.
+    columns:
+      - name: id_atendimento
+        data_tests: [unique, not_null]
+      - name: id_atendimento_grupo
+        data_tests: [not_null]
+
+  - name: int_atendimentos__tags
+    description: 1 linha por (registro, atendimento, tag). Cada atendimento gera quantas tags forem identificadas no seu trecho.
+    data_tests:
+      - dbt_utils_like_unique_combination:
+          arguments:
+            columns: ['id_atendimento', 'nm_tag']
+
+  - name: int_contatos__consolidados
+    description: 1 linha por pessoa, consolidando os registros unificados.
+    columns:
+      - name: id_contato
+        data_tests: [unique, not_null]
+
+  - name: int_bairros__canonicos
+    description: Grafia oficial e distrito de cada bairro; ds_grafias_originais mostra todas as variações encontradas.
+    columns:
+      - name: ds_bairro_chave
+        data_tests: [unique, not_null]
+
+  - name: int_liderancas__canonicas
+    description: Cada grafia de liderança encontrada no legado e a liderança padronizada correspondente.
+    columns:
+      - name: ds_valor_original
+        data_tests: [unique, not_null]

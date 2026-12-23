@@ -1,0 +1,21 @@
+# dev  -> DuckDB local (análise e validação das regras, sem custo)
+# prod -> BigQuery (carga no GCP após a validação)
+#
+# Para o BigQuery:  gcloud auth application-default login
+#                   set GCP_PROJECT_ID=<id-do-projeto>
+#                   dbt build --target prod
+gabinete:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../warehouse/gabinete.duckdb"
+      threads: 4
+    prod:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID', 'definir-projeto') }}"
+      dataset: gabinete
+      location: southamerica-east1
+      threads: 4
+      job_execution_timeout_seconds: 300

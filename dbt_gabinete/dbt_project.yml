@@ -1,0 +1,60 @@
+name: gabinete
+version: "1.0.0"
+config-version: 2
+profile: gabinete
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Atendimentos do mesmo registro com datas até N dias da 1ª data do grupo viram 1 atendimento (decisão 25/11/2026)
+  janela_agrupamento_dias: 30
+  # Data usada para calcular idade. Deixe vazio para usar a data de hoje.
+  data_referencia: ""
+  # Limite de similaridade de nome (0 a 1) para unificar registros com mesmo CPF/telefone
+  similaridade_minima_nome: 0.80
+  # Mesmo telefone + mesmo nascimento: aceita nomes abreviados/com erro de digitação a partir desta similaridade
+  similaridade_minima_nome_telefone_nascimento: 0.60
+  # Caixa geográfica da região atendida (coordenadas fora disso são descartadas)
+  regiao_lat_min: -10.60
+  regiao_lat_max: -10.00
+  regiao_lon_min: -50.75
+  regiao_lon_max: -50.15
+  # Iterações da propagação de rótulos (componentes conexos da deduplicação)
+  iteracoes_agrupamento: 16
+
+models:
+  gabinete:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  gabinete:
+    +schema: config
+    regras_tags:
+      +column_types:
+        ds_regex: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        ds_regex_requer: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        ds_regex_exclusao: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        fl_generica: "{{ 'bool' if target.type == 'bigquery' else 'boolean' }}"
+        fl_somente_sem_tag: "{{ 'bool' if target.type == 'bigquery' else 'boolean' }}"
+        ds_grupos_prevalecem: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+    pares_registros_revisados:
+      +column_types:
+        id_registro_a: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        id_registro_b: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        cd_decisao: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        ds_motivo: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        dt_decisao: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"

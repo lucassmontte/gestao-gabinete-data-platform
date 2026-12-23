@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: legado
+    description: >
+      Exportação do sistema antigo (25 planilhas REGISTRO_CONTATOS/*.xlsx), consolidada em um único
+      arquivo por pipeline/01_extrair_legado.py sem alteração de valores.
+      DuckDB (dev): lê o CSV de landing. BigQuery (prod): tabela raw.contatos_legado carregada do GCS.
+    schema: raw
+    tables:
+      - name: contatos_legado
+        meta:
+          external_location: "read_csv('../landing/contatos_legado.csv', all_varchar = true, header = true)"
+        columns:
+          - name: nm_arquivo_origem
+            description: Planilha de origem
+            data_tests: [not_null]
+          - name: nr_linha_origem
+            description: Linha na planilha de origem (1 = cabeçalho)
+            data_tests: [not_null]

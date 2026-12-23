@@ -1,0 +1,22 @@
+cd_tipo,ds_tipo,cd_severidade,nr_ordem_severidade,ds_acao_sugerida
+cpf_compartilhado,Mesmo CPF em pessoas diferentes,1-Alta,1,Verificar com os cidadãos qual dos cadastros é o dono do CPF e corrigir o outro
+conferir_unificacao,Registros unificados com grafias de nome diferentes,1-Alta,1,Confirmar se é a mesma pessoa; se não for desfazer a unificação
+homonimo_nao_unificado,Mesmo nome com CPF ou nascimento diferentes (mantidos separados),1-Alta,1,Confirmar se são pessoas diferentes ou se um dos dados foi digitado errado
+multiplos_cpfs_validos,Pessoa unificada com mais de um CPF válido,1-Alta,1,Identificar o CPF correto
+cpf_invalido,CPF com dígito verificador inválido,2-Média,2,Confirmar o CPF no próximo contato com o cidadão
+nascimento_invalido,Data de nascimento impossível (descartada),2-Média,2,Solicitar a data correta
+nascimentos_divergentes,Registros unificados com datas de nascimento diferentes,2-Média,2,Confirmar a data correta
+telefone_invalido,Telefone com quantidade de dígitos inválida (não carregado),4-Info,4,Nenhuma - telefone descartado
+coordenada_fora_regiao,Coordenada fora da região atendida (descartada),2-Média,2,Regeocodificar pelo endereço
+lideranca_sugerida_validar,Liderança unificada por sugestão (de-para),2-Média,2,Validar o de-para em seeds/de_para_liderancas.csv
+sem_contato,Pessoa sem telefone e sem CPF,2-Média,2,Tentar localizar por endereço ou liderança vinculada
+nascimento_suspeito,Idade acima de 100 anos,3-Baixa,3,Confirmar a data
+telefone_8_digitos,Celular sem o 9º dígito (9 acrescentado),4-Info,4,Nenhuma - 9º dígito acrescentado automaticamente
+nome_incompleto,Nome com uma única palavra,3-Baixa,3,Completar o nome (pode ser nome de animal da Ação Pet)
+nome_com_digito,Nome com número (removido),3-Baixa,3,Conferir o nome
+data_atendimento_suspeita,Data do texto com ano fora de 2025-2026 (corrigido para 2026) ou inexistente no calendário,3-Baixa,3,Conferir a data escrita nas observações (ex.: 01/2006 virou 01/2026)
+observacao_sem_tag,Observação preenchida sem tag identificada,3-Baixa,3,Avaliar se precisa de nova regra em seeds/regras_tags.csv
+lideranca_sem_cadastro,Liderança citada sem cadastro marcado como liderança,3-Baixa,3,Cadastrar a liderança ou corrigir o vínculo
+obrigatorio_ausente,Campo obrigatório no novo sistema vazio,3-Baixa,3,Completar no próximo atendimento
+dado_em_campo_errado,Valor estava em outra coluna (já corrigido),4-Info,4,Nenhuma - apenas registro da correção
+cidade_inferida_cep,Cidade preenchida a partir do CEP,4-Info,4,Nenhuma - apenas registro da inferência

@@ -1,0 +1,5 @@
+ds_valor_original,nm_lideranca_canonica,ds_status
+LIDERANCA EXEMPLO,Liderança Exemplo,confirmado pelo gabinete
+Liderança Exemplo da Silva,Liderança Exemplo,confirmado pelo gabinete
+AVULSO,(Sem liderança - avulso),categoria especial
+GABINETE,(Gabinete),categoria especial

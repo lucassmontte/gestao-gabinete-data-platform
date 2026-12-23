@@ -1,0 +1,21 @@
+# dados reais nunca entram no repositório
+REGISTRO_CONTATOS/
+landing/
+warehouse/
+exports/
+*.xlsx
+*.csv.bak
+*.duckdb
+*.duckdb.wal
+
+# ambiente
+.venv/
+__pycache__/
+.env
+*.json.key
+
+# dbt
+dbt_gabinete/target/
+dbt_gabinete/logs/
+dbt_gabinete/dbt_packages/
+dbt_gabinete/.user.yml

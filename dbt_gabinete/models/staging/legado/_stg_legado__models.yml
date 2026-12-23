@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_legado__contatos
+    description: >
+      1 linha por registro do sistema antigo, com os nomes de coluna no padrão novo
+      ("- - -" convertido em nulo). As colunas ds_*_original guardam o texto como veio,
+      para auditoria das conversões.
+    columns:
+      - name: id_registro
+        description: Identificador do registro legado (hash de arquivo + linha)
+        data_tests: [unique, not_null]
+      - name: nm_contato
+        data_tests: [not_null]
+      - name: dt_lancamento
+        data_tests: [not_null]
+      - name: cd_sexo
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['F', 'M']
+      - name: ds_e_lideranca_original
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Sim', 'Não']

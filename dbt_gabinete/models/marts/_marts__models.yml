@@ -1,0 +1,160 @@
+version: 2
+
+models:
+  - name: contatos
+    description: >
+      Cadastro principal do novo sistema: 1 linha por pessoa. As 32 primeiras colunas seguem o modelo
+      enviado pelo desenvolvedor, na mesma ordem (de-para em seeds/dicionario_colunas.csv).
+      Colunas marcadas com * no modelo (CEP, Número, Bairro, Cidade, Estado) têm teste de
+      preenchimento com severidade warn: apontam o que falta completar, sem travar a carga.
+    columns:
+      - name: id_contato
+        description: Identificador da pessoa (C + hash). Estável entre execuções.
+        data_tests: [unique, not_null]
+      - name: nm_contato
+        description: Nome Completo
+        data_tests: [not_null]
+      - name: nr_cpf
+        description: CPF (11 dígitos) somente quando válido e não compartilhado (senão vai para nr_cpf_pendente)
+        data_tests:
+          - cpf_valido
+          - unique
+      - name: cd_sexo
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['F', 'M']
+      - name: cd_nivel_apoio
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3]
+                quote: false
+      - name: nr_telefone_whatsapp
+        description: Telefone / WhatsApp em E.164
+        data_tests: [telefone_e164]
+      - name: nr_telefone_secundario
+        description: 2º telefone / fixo / recado em E.164
+        data_tests: [telefone_e164]
+      - name: dt_lancamento
+        description: Data de lançamento (primeiro registro da pessoa no legado)
+        data_tests: [not_null]
+      - name: ds_tags_contato
+        description: Tags do contato (atendimentos identificados no texto), separadas por "; "
+      - name: id_lideranca_vinculada
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('liderancas')
+                field: id_lideranca
+      - name: nr_cep
+        description: CEP * (obrigatório no novo sistema)
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: nr_endereco
+        description: Número * (obrigatório no novo sistema)
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: nm_bairro
+        description: Bairro * (obrigatório no novo sistema)
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: nm_cidade
+        description: Cidade * (obrigatório no novo sistema)
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: sg_uf
+        description: Estado * (obrigatório no novo sistema)
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+          - relationships:
+              arguments:
+                to: ref('ufs')
+                field: sg_uf
+
+  - name: atendimentos
+    description: >
+      1 linha por atendimento. Cada data escrita nas observações é um atendimento, com o trecho de texto
+      que pertence àquela data e as tags encontradas nele.
+    columns:
+      - name: id_atendimento
+        data_tests: [unique, not_null]
+      - name: id_contato
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('contatos')
+                field: id_contato
+
+  - name: atendimentos_tags
+    description: Ponte pessoa x atendimento x tag. 1 linha por (registro legado, atendimento, tag), com as datas de abertura e limite.
+    columns:
+      - name: id_atendimento
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('atendimentos')
+                field: id_atendimento
+      - name: id_atendimento_tag
+        data_tests: [unique, not_null]
+      - name: id_contato
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('contatos')
+                field: id_contato
+      - name: nm_tag
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('regras_tags')
+                field: nm_tag
+
+  - name: liderancas
+    description: Lideranças padronizadas, ligadas ao cadastro da própria liderança quando existe.
+    columns:
+      - name: id_lideranca
+        data_tests: [unique, not_null]
+      - name: id_contato_lideranca
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('contatos')
+                field: id_contato
+
+  - name: registros_legado
+    description: Histórico - cada registro do sistema antigo ligado à pessoa unificada.
+    columns:
+      - name: id_registro
+        data_tests: [unique, not_null]
+      - name: id_contato
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('contatos')
+                field: id_contato
+
+  - name: pontos_atencao
+    description: >
+      Fila de saneamento. Colunas ds_decisao e nm_responsavel ficam vazias para a equipe preencher
+      no Excel exportado (pipeline/03_exportar_pontos_atencao.py).
+    columns:
+      - name: id_ponto_atencao
+        data_tests: [unique, not_null]
+      - name: cd_tipo
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('tipos_ponto_atencao')
+                field: cd_tipo
+      - name: cd_severidade
+        data_tests: [not_null]

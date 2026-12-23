@@ -1,0 +1,4 @@
+tp_par,ds_chave_a,ds_chave_b,ds_decisao,dt_decisao
+bairro,VILA VERDI,VILA VERDE,mesmo bairro - unificado no de_para_bairros,2026-11-21
+bairro,BOA VISTA,NOVA BOA VISTA,bairros diferentes,2026-11-21
+lideranca,FULANA DE TAL,FULANA SOUZA,pessoas diferentes,2026-11-21

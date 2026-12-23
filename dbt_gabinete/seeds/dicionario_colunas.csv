@@ -1,0 +1,33 @@
+nr_ordem,nm_coluna_raw,nm_coluna_legado,nm_coluna_modelo_dev,nm_coluna_padrao,tp_dado,fl_obrigatorio,ds_coluna
+1,nome,Nome,Nome Completo,nm_contato,STRING,true,Nome completo do contato padronizado (Maria da Silva)
+2,email,Email,Email,ds_email,STRING,false,E-mail do contato (somente valores com @)
+3,data_de_nascimento,Data de Nascimento,Data de Nascimento,dt_nascimento,DATE,false,Data de nascimento (anos menores que 1900 são descartados)
+4,nome_da_mae,Nome da Mãe,Nome da Mãe,nm_mae,STRING,false,Nome da mãe padronizado
+5,cpf,CPF,CPF,nr_cpf,STRING,false,CPF somente dígitos (11). Preenchido apenas quando o dígito verificador é válido
+6,sexo,Sexo,Sexo,cd_sexo,STRING,false,F ou M
+7,descricao,Descrição,Observações,ds_observacoes,STRING,false,Texto livre de atendimentos/observações (concatenado em ordem cronológica quando houve unificação)
+8,e_lideranca,É liderança?,É liderança?,fl_lideranca,BOOLEAN,true,Indica se o contato é uma liderança
+9,ligacao_com_lideranca,Ligação Com Liderança,Liderança Vinculada,nm_lideranca_vinculada,STRING,false,Nome padronizado da liderança à qual o contato está ligado (ver também id_lideranca_vinculada)
+10,nivel,Nível,Nível (classificação nova),cd_nivel_apoio,INTEGER,false,Nível de apoio 0 a 3 (texto do nível em ds_nivel_apoio)
+11,comunidades,Comunidades,Comunidades,ds_comunidades,STRING,false,Comunidades do contato (vazio no legado)
+12,telefones,Telefones,Telefone / WhatsApp,nr_telefone_whatsapp,STRING,false,Telefone principal no formato E.164 (+5591999999999)
+13,telefone_fixo,Telefone Fixo,2⁰ telefone / fixo / recado,nr_telefone_secundario,STRING,false,Segundo telefone (E.164). No legado a coluna Telefone Fixo tinha 99% de celulares
+14,data_de_lancamento,Data de lançamento,Data de lançamento,dt_lancamento,DATE,true,Data do primeiro lançamento do contato no sistema
+15,titulo_de_eleitor,Título de Eleitor,Número do título de eleitor,nr_titulo_eleitor,STRING,false,Número do título de eleitor (vazio no legado)
+16,zona,Zona,Zona Eleitoral,nr_zona_eleitoral,STRING,false,Zona eleitoral (vazio no legado)
+17,secao,Seção,Seção Eleitoral,nr_secao_eleitoral,STRING,false,Seção eleitoral (vazio no legado)
+18,tags_do_contato,Tags do contato,Tags do contato,ds_tags_contato,STRING,false,Tags de atendimento identificadas no texto de observações separadas por ponto e vírgula
+19,local_de_votacao,Local de Votação,Local / escola de votação,nm_local_votacao,STRING,false,Local ou escola de votação (vazio no legado)
+20,cep,CEP,CEP *,nr_cep,STRING,true,CEP com 8 dígitos sem traço
+21,logradouro,Logradouro,Logradouro,nm_logradouro,STRING,false,Logradouro
+22,no,Nº,Número *,nr_endereco,STRING,true,Número do endereço (texto: aceita S/N e complementos)
+23,complemento,Complemento,Complemento,ds_complemento,STRING,false,Complemento do endereço
+24,bairro,Bairro,Bairro *,nm_bairro,STRING,true,Bairro padronizado (sem o distrito entre parênteses)
+25,cidade,Cidade,Cidade *,nm_cidade,STRING,true,Cidade
+26,estado,Estado,Estado *,sg_uf,STRING,true,Sigla da UF
+27,latitude,Latitude,Latitude,nr_latitude,FLOAT,false,Latitude (descartada se fora da região atendida)
+28,longitude,Longitude,Longitude,nr_longitude,FLOAT,false,Longitude (descartada se fora da região atendida)
+29,twitter,Twitter,X / Twitter,ds_x_twitter,STRING,false,Perfil no X/Twitter
+30,facebook,Facebook,Facebook,ds_facebook,STRING,false,Perfil no Facebook
+31,instagram,Instagram,Instagram,ds_instagram,STRING,false,Perfil no Instagram
+32,linkedin,Linkedin,LinkedIn,ds_linkedin,STRING,false,Perfil no LinkedIn
