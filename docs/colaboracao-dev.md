@@ -1,6 +1,6 @@
 # Working with the developer
 
-The new system (website and back end) belongs to the partner developer. The database, migration, security and LGPD were mine. Since we both touched the same database, we agreed on rules so neither would break the other's work. His code is not in this repository.
+The new system (website and back end) belongs to the partner developer. The database, migration, security and LGPD were mine: I designed and built the database structure (schemas and tables) and loaded the cleaned legacy data into it first, and the website started from that data. The developer then sent the SQL adjustments his screens needed inside it. Since we both touched the same database, we agreed on rules so neither would break the other's work. His code is not in this repository.
 
 **Where changes came from.** Website changes started as my requests, based on what I saw in the data and what the client asked in meetings. Examples: the official letters assistant profile, the new support level, the customizable registration form and the date fixes for entries brought from the legacy system. The developer implemented them on the website and sent back the package of database changes, which I reviewed and applied.
 
@@ -11,12 +11,13 @@ The new system (website and back end) belongs to the partner developer. The data
 | What changes on the website (requests from data and client meetings) | I request |
 | Website implementation, screen rules, per-module permissions, transition synchronizer | Developer |
 | Legacy structure, load, cleaning, tags, dates | Me |
-| Database changes the website needs | Developer writes the SQL from my request; I review and apply |
+| Database structure and first data load | Me |
+| Adjustments the website needs in the database | Developer sends the SQL adjustment; I review, rehearse and apply |
 | Environment security, secrets, backup, LGPD | Me, with governance in the data area |
 
 ## Legacy load contract
 
-Once the developer created tables pointing to legacy data, we agreed on these rules for every load:
+Once the website had tables pointing to legacy data, we agreed on these rules for every load:
 
 1. **Upsert only, by stable key**, with `is distinct from`, so nothing is rewritten without a change (that caused false version conflicts on screen).
 2. **Never** `truncate`, never delete and reinsert, never delete just because a record left the source. Cleanup only on legacy rows the system does not use; foreign keys reject the rest.
@@ -26,9 +27,9 @@ Once the developer created tables pointing to legacy data, we agreed on these ru
 
 All my update scripts follow this contract and end with checks. If any number diverges, the whole transaction is rolled back.
 
-## The developer's SQL packages
+## The developer's SQL adjustments
 
-Each database change arrives as a package: an SQL file and a readme explaining what it does, how to check it, how to undo it and the file's **SHA-256**. My flow for each one:
+Each adjustment arrives as a package: an SQL file and a readme explaining what it does, how to check it, how to undo it and the file's **SHA-256**. My flow for each one:
 
 1. Read the readme and the whole SQL: what changes, what doesn't, locks, data impact.
 2. Check the **SHA-256** against the readme, to be sure it is the file he tested.
@@ -37,7 +38,7 @@ Each database change arrives as a package: an SQL file and a readme explaining w
 5. Keep the file and the undo package.
 
 Packages applied this way include:
-- the system's full structure (9 schemas and 45 tables);
+- changes inside the existing schemas and tables so the website screens work;
 - replacing the website login with one without owner powers;
 - the registration form template table;
 - a new account profile and a new support level, after a client meeting.
